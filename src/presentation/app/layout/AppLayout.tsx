@@ -10,6 +10,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  RefreshCw,
   Sun,
   Wallet,
   X,
@@ -25,7 +26,7 @@ import { useOnlineStatus } from '@/presentation/hooks/useOnlineStatus'
 
 const navItemClass = 'inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all'
 const navAcaoClass =
-  'inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition-all hover:bg-brand-50 hover:text-brand-700 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
+  'inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition-all hover:bg-brand-50 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-slate-600 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:disabled:hover:text-slate-300'
 const mobileItemClass = 'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors'
 
 type AcaoHeader = {
@@ -34,6 +35,8 @@ type AcaoHeader = {
   icon: LucideIcon
   href?: string
   onClick?: () => void
+  disabled?: boolean
+  carregando?: boolean
   apenasIcone?: boolean
 }
 
@@ -62,6 +65,16 @@ export function AppLayout() {
   ] as const
 
   const acoes: AcaoHeader[] = []
+  if (vault.status === 'pronto') {
+    acoes.push({
+      key: 'sync',
+      label: vault.sincronizando ? 'Sincronizando…' : 'Forçar sincronização',
+      icon: RefreshCw,
+      onClick: () => void sincronizar(),
+      disabled: !online || vault.sincronizando,
+      carregando: vault.sincronizando,
+    })
+  }
   if (vault.folderId) {
     acoes.push({
       key: 'drive',
@@ -86,6 +99,7 @@ export function AppLayout() {
 
   async function sincronizar() {
     setMenuAberto(false)
+    if (vault.sincronizando) return
     try {
       await vault.sincronizarDrive()
     } catch (e) {
@@ -95,10 +109,10 @@ export function AppLayout() {
   }
 
   function conteudoAcao(acao: AcaoHeader) {
-    const Icon = acao.icon
+    const Icon = acao.carregando ? Loader2 : acao.icon
     return (
       <>
-        <Icon className="h-4 w-4 shrink-0" aria-hidden />
+        <Icon className={cn('h-4 w-4 shrink-0', acao.carregando && 'animate-spin')} aria-hidden />
         <span className={cn(acao.apenasIcone && 'sm:sr-only')}>{acao.label}</span>
       </>
     )
@@ -183,6 +197,8 @@ export function AppLayout() {
                     <button
                       type="button"
                       onClick={acao.onClick}
+                      disabled={acao.disabled}
+                      title={acao.disabled && !online ? 'Sem conexão com a internet' : undefined}
                       aria-label={acao.apenasIcone ? acao.label : undefined}
                       className={navAcaoClass}
                     >
@@ -256,9 +272,10 @@ export function AppLayout() {
                           setMenuAberto(false)
                           acao.onClick?.()
                         }}
+                        disabled={acao.disabled}
                         className={cn(
                           mobileItemClass,
-                          'text-left text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800',
+                          'text-left text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent dark:text-slate-200 dark:hover:bg-slate-800 dark:disabled:hover:bg-transparent',
                         )}
                       >
                         {conteudoAcao(acao)}

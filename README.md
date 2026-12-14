@@ -23,7 +23,9 @@ compartilhamento nativo no celular.
    cabeçalho mostra que o cofre está só neste dispositivo. Ao tocar, o app faz o
    login Google (ou renova o token), cria o cofre no Drive se ainda não existir
    ou atualiza o existente — enviando o que está local e trazendo o que está no
-   Drive, **sem pedir a senha do cofre outra vez**.
+   Drive, **sem pedir a senha do cofre outra vez**. O item **“Forçar
+   sincronização”** no menu repete esse fluxo a qualquer momento, mesmo quando o
+   cofre já aparece como sincronizado.
 3. **Se já houver um cofre no Drive com outra chave** (mesmo com a mesma senha,
    cada cofre tem seu próprio salt), o app avisa e oferece: informar a senha
    daquele cofre para **abrir e juntar tudo** — os arquivos deste dispositivo são

@@ -210,8 +210,10 @@ flowchart LR
   otimista no cache e enfileira no outbox.
 - **Sincronização**: `application/sync.ts` reaplica a fila em FIFO, renova o
   token em 401, interrompe em falha de rede/quota (mantendo o item) e refresca
-  o cache. Disparada pelo `VaultProvider` (mount, reconexão) e pelo botão
-  "Não sincronizado".
+  o   cache. Disparada pelo `VaultProvider` (mount, reconexão), pelo botão
+  "Não sincronizado" e pelo item **“Forçar sincronização”** do menu (que
+  executa o fluxo completo de `conectarCofreAoServidor` mesmo quando o cofre já
+  está sincronizado).
 - **Auth offline**: o `AuthProvider` não desloga por falta de rede.
 
 ### 8.1 Fluxo local-first e sincronização opcional
